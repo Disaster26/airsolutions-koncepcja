@@ -2,22 +2,30 @@
 var d=document,q=function(s,e){return (e||d).querySelector(s)},qa=function(s,e){return [].slice.call((e||d).querySelectorAll(s))};
 // menu na telefonie
 var b=q('.burger'),m=q('.menu');
-function menu(o){m.classList.toggle('on',o);d.documentElement.classList.toggle('blok',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Zamknij menu':'Otwórz menu')}
+var y0=0;
+function menu(o){m.classList.toggle('on',o);y0=scrollY;b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Zamknij menu':'Otwórz menu')}
 if(b){b.onclick=function(){menu(!m.classList.contains('on'))};
 d.addEventListener('click',function(e){if(m.classList.contains('on')&&(!e.target.closest('.menu,.burger')||e.target.closest('.menu a')))menu(false)});
 d.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('on')){menu(false);b.focus()}});
+addEventListener('scroll',function(){if(m.classList.contains('on')&&Math.abs(scrollY-y0)>40)menu(false)},{passive:true});
 matchMedia('(min-width:1024px)').addEventListener('change',function(){menu(false)})}
-// linia sprężonego powietrza: przeciąganie i strzałki
+// stacja: numery na zdjęciu i lista
 var t=q('.tor');
-if(t){var w=q('.start .wirnik'),pr=qa('.strz button'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,tk=0;
-function stan(){tk=0;var s=t.scrollLeft,x=t.scrollWidth-t.clientWidth;pr[0].disabled=s<4;pr[1].disabled=s>x-4;if(w&&!rm)w.style.transform='rotate('+s/12+'deg)'}
-t.addEventListener('scroll',function(){if(!tk)tk=requestAnimationFrame(stan)},{passive:true});addEventListener('resize',stan);requestAnimationFrame(stan);
-pr.forEach(function(p,i){p.onclick=function(){t.scrollBy({left:(i?1:-1)*t.clientWidth*.7,behavior:rm?'auto':'smooth'})}});
+if(t){var ls=qa('.lista details'),pk=qa('.pk'),st=qa('.strz button'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,akt=1;
+var pokaz=function(n,p){akt=n;pk.forEach(function(x){x.classList.toggle('on',+x.dataset.n===n)});st[0].disabled=n===1;st[1].disabled=n===ls.length;
+if(p){var a=pk.filter(function(x){return +x.dataset.n===n}),s=0;a.forEach(function(x){s+=x.offsetLeft+x.offsetWidth/2});t.scrollTo({left:s/a.length-t.clientWidth/2,behavior:rm?'auto':'smooth'})}};
+var wyb=function(n,p){ls.forEach(function(x){x.open=+x.dataset.n===n});pokaz(n,p)};
+ls.forEach(function(x){var n=+x.dataset.n,s=q('summary',x);s.addEventListener('click',function(e){e.preventDefault();if(n===akt&&x.open&&innerWidth<1024)x.open=false;else wyb(n,true)});
+s.addEventListener('mouseenter',function(){pk.forEach(function(z){z.classList.toggle('hov',+z.dataset.n===n)})});s.addEventListener('mouseleave',function(){pk.forEach(function(z){z.classList.remove('hov')})})});
+pk.forEach(function(x){var n=+x.dataset.n;x.onclick=function(){wyb(n,false)};x.addEventListener('mouseenter',function(){ls[n-1].classList.add('hov')});x.addEventListener('mouseleave',function(){ls[n-1].classList.remove('hov')})});
+st.forEach(function(x,i){x.onclick=function(){wyb(Math.min(ls.length,Math.max(1,akt+(i?1:-1))),true)}});
+pokaz(1,false);
+// przeciąganie myszą
 t.classList.add('lap');var x0=null,s0=0,r=false;
-t.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button)return;x0=e.clientX;s0=t.scrollLeft;r=false});
+t.addEventListener('pointerdown',function(e){r=false;if(e.pointerType!=='mouse'||e.button)return;x0=e.clientX;s0=t.scrollLeft});
 addEventListener('pointermove',function(e){if(x0===null)return;if(Math.abs(e.clientX-x0)>5){r=true;t.classList.add('ciag')}if(r)t.scrollLeft=s0-(e.clientX-x0)});
 addEventListener('pointerup',function(){x0=null;t.classList.remove('ciag')});
-t.addEventListener('click',function(e){if(r){e.preventDefault();r=false}},true);t.addEventListener('dragstart',function(e){e.preventDefault()})}
+t.addEventListener('click',function(e){if(r){e.preventDefault();e.stopPropagation();r=false}},true);t.addEventListener('dragstart',function(e){e.preventDefault()})}
 // podpowiedź przesuwania przy tabelach szerszych niż ekran
 function tab(){var z=qa('.tw').map(function(x){return x.scrollWidth>x.clientWidth+4});qa('.palec').forEach(function(p,i){p.classList.toggle('on',z[i])})}
 if(q('.tw')){requestAnimationFrame(function(){requestAnimationFrame(tab)});addEventListener('resize',tab)}
