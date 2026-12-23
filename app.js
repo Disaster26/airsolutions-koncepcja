@@ -2,11 +2,11 @@
 var d=document,q=function(s,e){return (e||d).querySelector(s)},qa=function(s,e){return [].slice.call((e||d).querySelectorAll(s))};
 // menu na telefonie
 var b=q('.burger'),m=q('.menu');
-function menu(o){m.classList.toggle('on',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Zamknij menu':'Otwórz menu')}
+function menu(o){m.classList.toggle('on',o);d.documentElement.classList.toggle('blok',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Zamknij menu':'Otwórz menu')}
 if(b){b.onclick=function(){menu(!m.classList.contains('on'))};
-var y0=0;d.addEventListener('click',function(e){if(m.classList.contains('on')&&(!e.target.closest('.menu,.burger')||e.target.closest('.menu a')))menu(false)});
+d.addEventListener('click',function(e){if(m.classList.contains('on')&&(!e.target.closest('.menu,.burger')||e.target.closest('.menu a')))menu(false)});
 d.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('on')){menu(false);b.focus()}});
-b.addEventListener('click',function(){y0=scrollY});addEventListener('scroll',function(){if(m.classList.contains('on')&&Math.abs(scrollY-y0)>60)menu(false)},{passive:true})}
+matchMedia('(min-width:1024px)').addEventListener('change',function(){menu(false)})}
 // linia sprężonego powietrza: przeciąganie i strzałki
 var t=q('.tor');
 if(t){var w=q('.start .wirnik'),pr=qa('.strz button'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,tk=0;
@@ -20,7 +20,7 @@ addEventListener('pointerup',function(){x0=null;t.classList.remove('ciag')});
 t.addEventListener('click',function(e){if(r){e.preventDefault();r=false}},true);t.addEventListener('dragstart',function(e){e.preventDefault()})}
 // podpowiedź przesuwania przy tabelach szerszych niż ekran
 function tab(){var z=qa('.tw').map(function(x){return x.scrollWidth>x.clientWidth+4});qa('.palec').forEach(function(p,i){p.classList.toggle('on',z[i])})}
-if(q('.tw')){tab();addEventListener('resize',tab)}
+if(q('.tw')){requestAnimationFrame(function(){requestAnimationFrame(tab)});addEventListener('resize',tab)}
 // spis treści karty
 var sp=qa('.spis a');
 if(sp.length&&window.IntersectionObserver){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)sp.forEach(function(a){var o=a.hash==='#'+e.target.id;a.classList.toggle('tu',o);if(o){var c=a.parentNode;c.scrollLeft=a.offsetLeft-c.offsetLeft-16}})})},{rootMargin:'-30% 0px -65% 0px'});sp.forEach(function(a){io.observe(q(a.hash))})}
